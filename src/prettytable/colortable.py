@@ -162,10 +162,6 @@ class ColorTable(PrettyTable):
 
     def get_string(self, **kwargs) -> str:
         result = super().get_string(**kwargs)
-        # Ensure the default color is established from the start of the output
-        # so that text before the first structural character is properly colored
-        if self._theme.default_color:
-            result = self._theme.default_color + result
         return result + RESET_CODE
 
     def get_csv_string(self, **kwargs) -> str:
