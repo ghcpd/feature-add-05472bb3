@@ -1,0 +1,53 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant code and tests, and implement the smallest correct patch.
+
+## Repository
+- Repo: jazzband/prettytable
+- Local repo: /tmp/bugbash_feature-add-05472bb3_claude-sonnet-4.6_anvv34jo/repo  (read & edit files here)
+- Docker container: bugbash-d71eed05  (test here, repo mounted at /repo)
+
+## Problem Statement
+After updating to the latest version, my colored tables are showing extra color escape codes at the very beginning of the output that weren't there before.
+
+I'm using the ColorTable with the OCEAN theme (and also tried a few others like HIGH_CONTRAST and EARTH). Previously the rendered table would start directly with the border/junction characters in their proper colors. Now there's an additional color code being inserted right at the start of the string before the first border character.
+
+This is causing problems for me because I have a test that compares the rendered table output against an expected string, and it's suddenly failing — the expected output starts with the colored junction character (the '+') but the actual output has the theme's default text color injected before it.
+
+To see the issue: create a ColorTable with any theme that has a default_color set, add some data, and call get_string() or str() on it. The resulting string will have an extra ANSI escape sequence prepended that wasn't there before. Tables using the DEFAULT theme (no colors) seem unaffected since there's no default color to inject.
+
+I also noticed that if I strip all ANSI codes from the output, a themed table now produces a slightly different result than an unthemed one — there seems to be some extra invisible characters in there.
+
+Maybe something changed in how the color wrapping logic initializes? Or perhaps a dependency update changed how the escape codes are concatenated? I'm on Python 3.10, Linux, using colorama.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-d71eed05 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-add-05472bb3_claude-sonnet-4.6_anvv34jo/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-d71eed05 bash -c "cd /repo && python3 -m pytest tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[False-True] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-False] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True0] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True1] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the local repo at /tmp/bugbash_feature-add-05472bb3_claude-sonnet-4.6_anvv34jo/repo.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Write a Verification Test**: Write a small focused test that reproduces the bug.
+   - The test should FAIL on the current code and PASS after your fix.
+   - Run the test to confirm it fails.
+4. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-add-05472bb3_claude-sonnet-4.6_anvv34jo/repo.
+5. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-d71eed05 bash -c "cd /repo && python3 -m pytest tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[False-True] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-False] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True0] tests/test_colortable.py::TestColorTableRendering::test_color_table_rendering[True-True1] -xvs"
+6. **Iterate** until all tests pass.
+7. **Remove Your Verification Test**: Revert ALL test changes.
+   Use `git checkout -- <test_file>` in /tmp/bugbash_feature-add-05472bb3_claude-sonnet-4.6_anvv34jo/repo to revert each test file.
+8. **Final Patch**: Run `cd /tmp/bugbash_feature-add-05472bb3_claude-sonnet-4.6_anvv34jo/repo && git diff` to output the final patch
+   (bug fix only, no test additions).
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- The verification test is for development only — remove it before the final patch.
+- Ensure ALL existing tests still pass.
